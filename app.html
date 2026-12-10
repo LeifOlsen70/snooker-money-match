@@ -373,11 +373,13 @@ body.snookerFullscreenTournament .appInfoLink,body.snookerFullscreenScore .appIn
 #accessGateDialog button,#accessAdminDialog button{padding:11px;border-radius:8px;cursor:pointer}
 
 .accountDialog .accountNoticeConfirm{display:flex;align-items:flex-start;gap:10px}.accountDialog .accountNoticeConfirm input{width:22px;min-width:22px;height:22px;margin-top:3px}.accountDialog #accountNotice{margin:12px 0;padding:12px;border:1px solid #a78b57;border-radius:10px}.accountDialog #accountNameLabel .small{display:block;font-weight:normal;margin-top:6px}
+
+.straightBoard select{width:100%;margin:6px 0 12px}.straightBoard .monitorActions{display:flex;flex-wrap:wrap;gap:8px}.straightBoard .monitorActions button{flex:1 1 130px}.straightBoard h3{overflow-wrap:anywhere}
 </style>
-  <link rel="stylesheet" href="tournament.css?v=9.14">
-<script src="knockout.js?v=9.14"></script><script src="pool-planner.js?v=9.14"></script><script src="sports.js?v=9.14"></script><link rel="stylesheet" href="pool.css?v=9.14"></head>
+  <link rel="stylesheet" href="tournament.css?v=9.15">
+<script src="knockout.js?v=9.15"></script><script src="pool-planner.js?v=9.15"></script><script src="sports.js?v=9.15"></script><link rel="stylesheet" href="pool.css?v=9.15"></head>
 <body class="modeHome">
-<div id="appVersionTag" aria-label="App-Version 9.14">v9.14</div>
+<div id="appVersionTag" aria-label="App-Version 9.15">v9.15</div>
 <div class="app">
   <h1 class="clubBrand" aria-label="Flensburger Snooker Club – Snooker Money Match"><img src="flensburger-snooker-club.png" alt="Flensburger Snooker Club" width="430" height="125"><span class="visuallyHidden">Snooker Money Match</span></h1><div id="offlineStatus" class="hidden" aria-live="polite"></div>
 
@@ -529,10 +531,10 @@ body.snookerFullscreenTournament .appInfoLink,body.snookerFullscreenScore .appIn
 <button type="button" id="accountGuest">Ohne Anmeldung fortfahren</button>
 <button type="button" id="accountCancel">Abbrechen</button>
 </div></form></dialog>
-<script src="table-score.js?v=9.14"></script>
-<script src="table-access.js?v=9.14"></script>
-<script src="account-access.js?v=9.14"></script><script src="player-picker.js?v=9.14"></script><script src="kai-audio.js?v=9.14"></script><link rel="stylesheet" href="player-picker.css?v=9.14">
-<script src="access-ui.js?v=9.14"></script>
+<script src="table-score.js?v=9.15"></script>
+<script src="table-access.js?v=9.15"></script>
+<script src="account-access.js?v=9.15"></script><script src="player-picker.js?v=9.15"></script><script src="kai-audio.js?v=9.15"></script><link rel="stylesheet" href="player-picker.css?v=9.15">
+<script src="access-ui.js?v=9.15"></script>
 
 <script>
 const localStorage = window.snookerStorage;
@@ -1304,7 +1306,7 @@ if('serviceWorker' in navigator){
   });
 })();
 </script>
-<script type="module" src="firebase-sync.js?v=9.14" onerror="window.snookerAccount.connectionError('Firebase-Anmeldemodul konnte nicht geladen werden. Bitte Verbindung und Browser-Konsole prüfen.')"></script><script>
+<script type="module" src="firebase-sync.js?v=9.15" onerror="window.snookerAccount.connectionError('Firebase-Anmeldemodul konnte nicht geladen werden. Bitte Verbindung und Browser-Konsole prüfen.')"></script><script>
 // Geräteindividuelle Ansicht: nicht Teil des Matches und niemals Firebase-synchronisiert.
 (function(){
  const page=document.getElementById('scorerPage');
@@ -1322,11 +1324,11 @@ if('serviceWorker' in navigator){
  btn.addEventListener('click',()=>setDisplay(!page.classList.contains('displayOnly')));
 })();
 </script>
-<script src="pdf-export.js?v=9.14"></script>
-<script src="spectator-model.js?v=9.14"></script><script src="vendor/qrcode.js?v=9.14"></script><script src="spectator-share.js?v=9.14"></script><script src="partner-drag.js?v=9.14"></script><script src="tournament.js?v=9.14"></script>
-<script src="pool-single.js?v=9.14"></script>
-<script src="table-monitor.js?v=9.14"></script>
-<script src="app-navigation.js?v=9.14"></script>
-<script src="creator-return.js?v=9.14"></script><script src="vendor/jsQR.js?v=9.14"></script><script src="spectator-entry.js?v=9.14"></script>
+<script src="pdf-export.js?v=9.15"></script>
+<script src="spectator-model.js?v=9.15"></script><script src="vendor/qrcode.js?v=9.15"></script><script src="spectator-share.js?v=9.15"></script><script src="partner-drag.js?v=9.15"></script><script src="tournament.js?v=9.15"></script>
+<script src="pool-single.js?v=9.15"></script>
+<script src="table-monitor.js?v=9.15"></script>
+<script src="app-navigation.js?v=9.15"></script>
+<script src="creator-return.js?v=9.15"></script><script src="vendor/jsQR.js?v=9.15"></script><script src="spectator-entry.js?v=9.15"></script>
 </body>
 </html>

@@ -54,11 +54,42 @@
     if(rules.rotation===true&&(!Number.isInteger(rules.framesPerMatch)||rules.framesPerMatch<1||rules.framesPerMatch>49||rules.framesPerMatch%2!==1||rules.bestOf!==true))throw Error('Ungültige Best-of-Rotation.');
     return true;
   }
+  function straightInitial(){return {remaining:15,run:[0,0],fouls:[0,0],active:null};}
+  function flushRun(v,current,frameBreaks,p){
+    const n=v.straight.run[p];
+    if(n>=20){v.breaks[p].push(n);current.breaks[p].push(n);frameBreaks[p].push(n);}
+    v.straight.run[p]=0;
+  }
+  function straightAction(v,current,frameBreaks,event){
+    if(current.id!=='14')throw Error('Restkugeln nur bei 14/1.');
+    const p=event.player,t=v.straight,n=event.remaining;
+    if(event.action==='setup'){if(!Number.isInteger(n)||n<0||n>15)throw Error('Restkugeln: 0 bis 15.');t.remaining=n;return;}
+    if(!['visit','rack','foul','breakFoul'].includes(event.action)||!Number.isInteger(n)||n<0||n>t.remaining)throw Error('Restkugeln müssen zwischen 0 und '+t.remaining+' liegen.');
+    if(t.active!==null&&t.active!==p)throw Error('Bitte zuerst die laufende Serie abschließen.');
+    const gained=t.remaining-n;
+    if(event.action==='rack'&&n>1)throw Error('Neu aufbauen erst bei 0 oder 1 Restkugel.');
+    if(gained>0)t.fouls[p]=0;
+    v.scores[p]+=gained;t.run[p]+=gained;t.remaining=n;t.active=p;
+    if(event.action==='foul'||event.action==='breakFoul'){
+      flushRun(v,current,frameBreaks,p);v.scores[p]-=event.action==='foul'?1:2;t.active=null;
+      if(event.action==='foul'){
+        t.fouls[p]++;
+        if(t.fouls[p]>=3){
+          if(event.warned===true){v.scores[p]-=15;t.fouls[p]=0;t.remaining=15;}
+          else t.fouls[p]=2;
+        }
+      }
+    }else{
+      t.fouls[p]=0;
+      if(event.action==='rack')t.remaining=15;
+      else {flushRun(v,current,frameBreaks,p);t.active=null;}
+    }
+  }
   function derivePool(state,rules){
     validPoolRules(rules);
     if(rules.rotation===true)return derivePoolRotation(state,rules);
     if(!state||!Array.isArray(state.events)||state.events.length>2000||!Number.isInteger(state.cursor)||state.cursor<0||state.cursor>state.events.length||!Number.isInteger(state.revision)||state.revision<0)throw Error('Ungültiger Pool-Spielstand.');
-    const value={scores:[0,0],frames:[0,0],breaks:[[],[]],complete:false,finishedAt:null,disciplineIndex:0,
+    const value={scores:[0,0],frames:[0,0],breaks:[[],[]],complete:false,finishedAt:null,disciplineIndex:0,straight:straightInitial(),
       disciplines:rules.disciplines.map(d=>({...d,frames:[0,0],breaks:[[],[]],frameHistory:[]}))};
     let frameBreaks=[[],[]];
     for(const event of state.events.slice(0,state.cursor)){
@@ -71,6 +102,11 @@
         value.scores[player]+=n;
         if(n>=20){value.breaks[player].push(n);current.breaks[player].push(n);frameBreaks[player].push(n)}
       }
+      if(event.type==='straight'){straightAction(value,current,frameBreaks,event);continue;}
+      if(event.type==='frame'&&configured.id==='14'){
+        if(event.straightRemaining!==undefined)straightAction(value,current,frameBreaks,{...event,action:'visit',remaining:event.straightRemaining});
+        for(const p of [0,1])flushRun(value,current,frameBreaks,p);
+      }
       if(event.type==='points')points(event.player,event.value);
       else if(event.type==='foul'){
         if(configured.id!=='14'||![1,15].includes(event.value))throw Error('Ungültiger Punktabzug.');
@@ -78,13 +114,13 @@
       }else if(event.type==='frame'){
         if(event.pendingPoints)points(event.pendingPoints.player,event.pendingPoints.value);
         current.frames[event.player]++;value.frames[event.player]++;
-        current.frameHistory.push({winner:event.player,scores:[...value.scores],breaks:copy(frameBreaks),at:event.at});frameBreaks=[[],[]];
+        current.frameHistory.push({winner:event.player,scores:[...value.scores],breaks:copy(frameBreaks),at:event.at});frameBreaks=[[],[]];value.straight=straightInitial();
         if(complete(current.frames,{framesPerMatch:configured.frames,bestOf:rules.bestOf===true&&configured.id!=='14'}))value.disciplineIndex++;
         value.complete=value.disciplineIndex===rules.disciplines.length;
         if(value.complete)value.finishedAt=event.at;else value.scores=[0,0];
       }else if(event.type==='finish'){
         if(current.frames[event.player]<=current.frames[1-event.player])throw Error('Zuerst den letzten Frame-Sieger eintragen. Match-Sieger muss in dieser Disziplin nach Frames führen.');
-        current.earlyFinished=true;value.earlyFinished=true;value.disciplineIndex++;frameBreaks=[[],[]];
+        current.earlyFinished=true;value.earlyFinished=true;value.disciplineIndex++;frameBreaks=[[],[]];value.straight=straightInitial();
         value.complete=value.disciplineIndex===rules.disciplines.length;
         if(value.complete)value.finishedAt=event.at;else value.scores=[0,0];
       }else throw Error('Ungültige Pool-Aktion. Ergebnisse über das Zählwerk korrigieren.');
@@ -96,7 +132,7 @@
   }
   function derivePoolRotation(state,rules){
     if(!state||!Array.isArray(state.events)||state.events.length>2000||!Number.isInteger(state.cursor)||state.cursor<0||state.cursor>state.events.length||!Number.isInteger(state.revision)||state.revision<0)throw Error('Ungültiger Pool-Spielstand.');
-    const value={scores:[0,0],frames:[0,0],breaks:[[],[]],complete:false,finishedAt:null,disciplineIndex:0,
+    const value={scores:[0,0],frames:[0,0],breaks:[[],[]],complete:false,finishedAt:null,disciplineIndex:0,straight:straightInitial(),
       disciplines:rules.disciplines.map(d=>({...d,frames:[0,0],breaks:[[],[]],frameHistory:[]}))};
     let frameBreaks=[[],[]];
     for(const event of state.events.slice(0,state.cursor)){
@@ -108,12 +144,17 @@
         if(configured.id!=='14'||![0,1].includes(player)||!Number.isInteger(n)||n<1||n>9999)throw Error('Punkteeingabe nur bei 14/1 endlos (1 bis 9999).');
         value.scores[player]+=n;if(n>=20){value.breaks[player].push(n);current.breaks[player].push(n);frameBreaks[player].push(n);}
       }
+      if(event.type==='straight'){straightAction(value,current,frameBreaks,event);continue;}
+      if(event.type==='frame'&&configured.id==='14'){
+        if(event.straightRemaining!==undefined)straightAction(value,current,frameBreaks,{...event,action:'visit',remaining:event.straightRemaining});
+        for(const p of [0,1])flushRun(value,current,frameBreaks,p);
+      }
       if(event.type==='points')points(event.player,event.value);
       else if(event.type==='foul'){if(configured.id!=='14'||![1,15].includes(event.value))throw Error('Ungültiger Punktabzug.');value.scores[event.player]-=event.value;}
       else if(event.type==='frame'){
         if(event.pendingPoints)points(event.pendingPoints.player,event.pendingPoints.value);
         current.frames[event.player]++;value.frames[event.player]++;
-        current.frameHistory.push({winner:event.player,scores:[...value.scores],breaks:copy(frameBreaks),at:event.at});frameBreaks=[[],[]];
+        current.frameHistory.push({winner:event.player,scores:[...value.scores],breaks:copy(frameBreaks),at:event.at});frameBreaks=[[],[]];value.straight=straightInitial();
         value.complete=complete(value.frames,rules);if(value.complete)value.finishedAt=event.at;
         else {value.scores=[0,0];value.disciplineIndex=(value.frames[0]+value.frames[1])%rules.disciplines.length;}
       }else if(event.type==='finish'){

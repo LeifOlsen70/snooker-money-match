@@ -1,10 +1,10 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
 import {getAuth,deleteUser,signInAnonymously,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,setPersistence,browserLocalPersistence,inMemoryPersistence,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,onSnapshot,runTransaction,collection,getDocs,getDocsFromServer,getDocFromServer,updateDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
-import {createTableSync} from './table-sync.js?v=9.14';
-import {firebaseConfig as config} from './firebase-config.js?v=9.14';
-import {createTableConnection} from './table-connection.js?v=9.14';
-import {createSpectatorOwner} from './spectator-owner.js?v=9.14';
+import {createTableSync} from './table-sync.js?v=9.15';
+import {firebaseConfig as config} from './firebase-config.js?v=9.15';
+import {createTableConnection} from './table-connection.js?v=9.15';
+import {createSpectatorOwner} from './spectator-owner.js?v=9.15';
 const localStorage = window.snookerStorage;
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),e=id=>document.getElementById(id),msg=t=>e('fbStatus').textContent=t;
 let accessGranted=false;
@@ -19,7 +19,7 @@ async function registerAccount(email,password,profile){
     }catch(error){
       // Only roll back the new account created by this registration attempt.
       let removed=false;try{await deleteUser(result.user);removed=true}catch{try{await signOut(auth)}catch{}}
-      throw Object.assign(Error('registration-save'),{userMessage:removed?(error.code==='permission-denied'?'Registrierung nicht abgeschlossen. Bitte den Administrator bitten, die Firebase-Regeln für Version 9.14 zu veröffentlichen, und danach erneut registrieren.':'Registrierung nicht abgeschlossen. Bitte die Verbindung prüfen und erneut versuchen.'):'Die Zugangsanfrage konnte nicht gespeichert werden. Bitte den Administrator kontaktieren; das Anmeldekonto wurde möglicherweise bereits erstellt.'});
+      throw Object.assign(Error('registration-save'),{userMessage:removed?(error.code==='permission-denied'?'Registrierung nicht abgeschlossen. Bitte den Administrator bitten, die Firebase-Regeln für Version 9.15 zu veröffentlichen, und danach erneut registrieren.':'Registrierung nicht abgeschlossen. Bitte die Verbindung prüfen und erneut versuchen.'):'Die Zugangsanfrage konnte nicht gespeichert werden. Bitte den Administrator kontaktieren; das Anmeldekonto wurde möglicherweise bereits erstellt.'});
     }
     return result;
   })();
