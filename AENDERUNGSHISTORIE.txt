@@ -577,3 +577,16 @@ Version 9.16 – Kompakte Pool-14/1-Anzeige
 - Neuaufbau-Button und erklärende Texte entfernt. Nur Ziel und Gesamtergebnis oberhalb der Spieler.
 - Zurück/Vor bleibt erhalten. Bestehende Daten und Eingabelogik sind kompatibel.
 - Firebase-Regeln, audio und vendor unverändert. Alle Geräte auf 9.16 aktualisieren.
+
+
+=== VERSION_9_17_HINWEISE.txt ===
+Version 9.17 – 14/1-Eingabe im Spielerfenster
+
+- Spielernamen antippen: Restkugeln 0–15, Aufnahme beenden, Foul -1, Anstoßfoul -2 und Frame-Sieger im Popup.
+- Bei Restzahl 0 UND 1 automatisch Punkte gutschreiben und auf 15 setzen. Die laufende Serie wird fortgesetzt, das Popup bleibt offen.
+- Andere Restzahlen werden erst mit Aufnahme beenden/Foul/Frame-Sieger gebucht. Schließen verwirft nicht bestätigte Auswahl; bereits automatisch gebuchte Aufbauten bleiben gespeichert und sind mit Zurück korrigierbar.
+- Scoreboard ohne Eingabebuttons: Namen, große Punkte, Restzahl, Ziel/Gesamtergebnis und Zurück/Vor. Doppelte Zurück/Vor-Leiste im Pool-Einzel bei 14/1 ausgeblendet.
+- Nach drittem Standardfoul mit erfolgter Warnung -1 plus -15, vollständiger Aufbau, bestrafter Spieler muss neu anstoßen. Neuer Anstoß wird angezeigt. Ohne bestätigte Warnung nur -1 und Foulzähler bleibt 2.
+- Alte Spielereignisse behalten ihre ursprüngliche Interpretation.
+
+Alle beteiligten Geräte auf 9.17 aktualisieren. Firebase-Regeln, audio und vendor unverändert. Kein erneutes Veröffentlichen von Regeln erforderlich.

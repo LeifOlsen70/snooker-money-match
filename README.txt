@@ -1,6 +1,5 @@
-Snooker und Pool – Version 9.17
+Snooker und Pool – Version 9.18
 
 Dateien im Hauptordner auf GitHub ersetzen. audio und vendor unverändert.
-Keine neuen Firebase-Regeln erforderlich.
-Vor Nutzung Spielleiter und Tischgeräte auf 9.17 aktualisieren.
-Bedienung: VERSION_9_17_HINWEISE.txt
+Keine neuen Firebase-Regeln erforderlich. Alle beteiligten Geräte aktualisieren.
+Änderungen: VERSION_9_18_HINWEISE.txt

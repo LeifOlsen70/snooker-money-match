@@ -1,0 +1,7 @@
+Version 9.18
+
+- 14/1: Gesamte Spielerfläche ist ein großer Button. Name, Punktestand und freie Fläche öffnen das Eingabefenster.
+- Match-Historie im Pool-Einzel auf-/zuklappbar, zunächst geschlossen. Auf-/Zustand bleibt während der Sitzung bei Punkteupdates erhalten. Einzelne archivierte Matches bleiben ebenfalls aufklappbar.
+- Doppelte Zurück/Vor-Leiste bei 14/1 zuverlässig ausgeblendet, auch bei erneutem Rendern.
+- Layout, Farben und Zähllogik unverändert.
+- Firebase-Regeln, audio und vendor unverändert. Dateien im Hauptordner auf GitHub ersetzen und alle Geräte aktualisieren.

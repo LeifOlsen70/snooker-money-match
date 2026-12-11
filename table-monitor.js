@@ -191,7 +191,7 @@
   }
   function straightCard(board,v){
     const t=v.straight,disabled=!board.enabled||v.complete,selected=t.active??straightPlayers.get(board.assignment.id)??0;
-    return `<section class="straightBoard"><div class="straightPlayers">${board.assignment.names.map((name,p)=>`<section class="straightPlayer ${selected===p?'isSelected':''}"><button type="button" class="straightName" data-straight-player="${p}" data-slot="${board.slot}" ${disabled?'disabled':''} aria-label="${escape(name)}: Eingabe öffnen">${escape(name)}</button><strong class="straightScore">${v.scores[p]}</strong>${t.rebreak===p?'<p class="straightFoulWarning">Neuer Anstoß</p>':''}${t.fouls[p]===2?'<p role="alert" class="straightFoulWarning">⚠ Zwei Fouls</p>':''}</section>`).join('')}</div><p class="straightRemaining">Restkugeln <strong>${t.remaining}</strong></p></section>`;
+    return `<section class="straightBoard"><div class="straightPlayers">${board.assignment.names.map((name,p)=>`<button type="button" class="straightPlayer ${selected===p?'isSelected':''}" data-straight-player="${p}" data-slot="${board.slot}" ${disabled?'disabled':''} aria-label="${escape(name)}: Eingabe öffnen"><span class="straightName">${escape(name)}</span><strong class="straightScore">${v.scores[p]}</strong>${t.rebreak===p?'<span class="straightFoulWarning">Neuer Anstoß</span>':''}${t.fouls[p]===2?'<span role="alert" class="straightFoulWarning">⚠ Zwei Fouls</span>':''}</button>`).join('')}</div><p class="straightRemaining">Restkugeln <strong>${t.remaining}</strong></p></section>`;
   }
   const localWarningStorageKey='snooker-table-local-warning-v1';
   let localWarningMute='';
