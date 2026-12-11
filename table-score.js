@@ -66,6 +66,7 @@
     if(event.action==='setup'){if(!Number.isInteger(n)||n<0||n>15)throw Error('Restkugeln: 0 bis 15.');t.remaining=n;return;}
     if(!['visit','rack','foul','breakFoul'].includes(event.action)||!Number.isInteger(n)||n<0||n>t.remaining)throw Error('Restkugeln müssen zwischen 0 und '+t.remaining+' liegen.');
     if(t.active!==null&&t.active!==p)throw Error('Bitte zuerst die laufende Serie abschließen.');
+    delete t.rebreak;
     const gained=t.remaining-n;
     if(event.action==='rack'&&n>1)throw Error('Neu aufbauen erst bei 0 oder 1 Restkugel.');
     if(gained>0)t.fouls[p]=0;
@@ -75,7 +76,7 @@
       if(event.action==='foul'){
         t.fouls[p]++;
         if(t.fouls[p]>=3){
-          if(event.warned===true){v.scores[p]-=15;t.fouls[p]=0;t.remaining=15;}
+          if(event.warned===true){v.scores[p]-=15;t.fouls[p]=0;t.remaining=15;if(event.rebreak===true){t.active=p;t.rebreak=p;}}
           else t.fouls[p]=2;
         }
       }

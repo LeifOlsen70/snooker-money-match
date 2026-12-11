@@ -37,6 +37,7 @@
   panel.querySelector('[data-full]').onclick=()=>{document.body.classList.toggle('poolScoreFullscreen');panel.querySelector('[data-full]').textContent=document.body.classList.contains('poolScoreFullscreen')?'Vollbild aus':'Vollbild'};
   panel.querySelector('[data-exit-full]').onclick=()=>document.body.classList.remove('poolScoreFullscreen');
   const summary=model.derive(game.state,game.poolRules);
+  if(summary.currentDiscipline?.id==='14')panel.querySelector('#poolSingleUndo').parentElement.hidden=true;
   const archive=panel.querySelector('#poolSingleArchive');archive.innerHTML='<h3>Match-Historie</h3>'+(game.completedMatches??[]).slice().reverse().map(x=>{const value=model.derive(x.state,x.poolRules);return '<details><summary>'+new Date(x.started).toLocaleDateString('de-DE')+' · '+x.players.map(p=>sport.escape(p.name)).join(' – ')+' · '+value.frames.join(':')+(value.complete?'':' (nicht beendet)')+'</summary>'+sport.history(value,x.players.map(p=>p.name))+'</details>'}).join('');if(!game.completedMatches?.length)archive.innerHTML+='<p>Noch keine vorherigen Matches.</p>';
   for(const [id,type] of [['poolSingleUndo','undo'],['poolSingleRedo','redo']]){const b=document.getElementById(id);b.disabled=type==='undo'?!game.state.cursor:game.state.cursor===game.state.events.length;b.onclick=()=>{game.state=model.command(game.state,game.poolRules,{type,at:Date.now()});persist();render()}}
   renderBoard();

@@ -96,8 +96,8 @@
       }
       if(action.type==='straight'&&['visit','foul','breakFoul'].includes(action.action))straightPlayers.set(board.assignment.id,1-action.player);
       status('Eingabe gespeichert.');
-      reconcile();closePopup();
-    }catch(err){status(err.message);document.getElementById('tableInputStatus').textContent=err.message}
+      reconcile();closePopup();return true;
+    }catch(err){status(err.message);document.getElementById('tableInputStatus').textContent=err.message;if(straightInput)document.getElementById('straightInputStatus').textContent=err.message;return false;}
     finally{busy=false;popup.querySelectorAll('button').forEach(el=>el.disabled=false)}
   }
   function winner(board,player,pendingPoints=null){
@@ -152,9 +152,46 @@
     return `<article class="monitorCard frameLimitTarget"><h3>Tisch ${board.tableNumber}${board.assignment.poolRound?' · Runde '+board.assignment.poolRound:''} · ${escape(d.label)} · ${value.complete?(board.assignment.disciplineId?'Disziplin beendet':'Partie beendet'):'Frame '+(current[0]+current[1]+1)}</h3><p>${board.assignment.disciplineId?'Disziplinergebnis':'Gesamtergebnis'} <strong>${value.frames.join(' : ')}</strong> · ${points?'Ziel '+d.targetPoints+' Punkte':(board.assignment.rules.bestOf?'BO '+(board.assignment.rules.rotation?board.assignment.rules.framesPerMatch:d.frames):d.frames+' Frames insgesamt')}</p>${value.targetReached?'<p role="status" class="poolTargetReached">Punkte erreicht – Sieger bestätigen</p>':''}${points?straightCard(board,value):`<div class="monitorPlayers">${board.assignment.names.map((name,i)=>`<div class="monitorPlayerColumn"><button type="button" class="monitorScoreButton" data-monitor-player="${i}" data-monitor-slot="${board.slot}" ${board.enabled&&!value.complete?'':'disabled'}><span class="monitorName">${escape(name)}</span><strong class="monitorPoints">${points?value.scores[i]:current[i]}</strong><span>${points?'Punkte':'Frames · '+escape(d.label)}</span>${points?`<span>HB ${highestBreak(value.breaks[i])}</span>`:''}</button>${points?`<button type="button" class="monitorFrameWinner" data-monitor-winner="${i}" data-monitor-slot="${board.slot}" ${board.enabled&&!value.complete?'':'disabled'}>Frame-Sieger: ${escape(name)}</button>`:''}${points&&!value.complete?`<button type="button" data-pool-foul="${i}" data-monitor-slot="${board.slot}" ${board.enabled?'':'disabled'}>Foul −1 Punkt</button><button type="button" data-pool-penalty="${i}" data-monitor-slot="${board.slot}" ${board.enabled?'':'disabled'}>Zusatzstrafe −15</button>`:''}</div>`).join('')}</div>`}${points?'':finishButtons(board,value)}<p class="small">${points?'Punkte werden aus den Restkugeln berechnet. Anstoßfouls zählen nicht zur Drei-Foul-Folge.':'Namen antippen, um einen Frame zu vergeben.'}</p><div>${frameWarningMarkup(board)}<button type="button" data-monitor-warning-off="${board.slot}" hidden>Warnung aus</button></div><div class="monitorActions"><button type="button" data-monitor-undo="${board.slot}" ${board.state.cursor&&board.enabled?'':'disabled'}>↶ Zurück</button><button type="button" data-monitor-redo="${board.slot}" ${board.state.cursor<board.state.events.length&&board.enabled?'':'disabled'}>Vor ↷</button></div>${window.ClubSport.history(value,board.assignment.names)}</article>`;
   }
   const straightPlayers=new Map();
+  let straightInput=null;
+  const straightDialog=document.createElement('dialog');straightDialog.id='straightInputDialog';straightDialog.className='tournamentDialog straightInputDialog';document.body.append(straightDialog);
+  function closeStraight(){straightInput=null;if(straightDialog.open)straightDialog.close();}
+  straightDialog.oncancel=e=>{e.preventDefault();if(!busy)closeStraight();};
+  function latestStraight(board){
+    if(board._correction)return correction?.board.assignment.id===board.assignment.id?correction.board:null;
+    if(!board._local)return boards.find(b=>b.assignment?.id===board.assignment.id&&b.enabled)??null;
+    const data=bridge.current,a=board.assignment,match=data?.rounds?.[a.round]?.matches?.[a.index];
+    if(!match||assignment(data,a.round,a.index,match).id!==a.id||data.ended)return null;
+    return forMatch(data,a.round,a.index,match);
+  }
+  function renderStraightInput(board,player){
+    const v=model.derive(board.state,board.assignment.rules);
+    if(v.complete||v.currentDiscipline?.id!=='14'||!board.enabled){closeStraight();return;}
+    straightInput={board,player,remaining:v.straight.remaining};
+    straightDialog.innerHTML=`<button type="button" data-straight-close>← Zur Punkteanzeige</button><h2>${escape(board.assignment.names[player])}</h2><label>Restkugeln <strong data-straight-number>${v.straight.remaining}</strong></label><div class="straightKeypad">${Array.from({length:16},(_,n)=>`<button type="button" data-straight-number="${n}" aria-pressed="${v.straight.remaining===n}">${n}</button>`).join('')}</div>${v.straight.fouls[player]===2?'<p role="status" class="straightFoulWarning">⚠ Zwei Fouls in Folge</p>':''}<div class="straightPopupActions">${[['visit','Aufnahme beenden'],['foul','Foul −1'],['breakFoul','Anstoßfoul −2'],['win','Frame-Sieger']].map(([a,label])=>`<button type="button" data-straight-save="${a}" class="${a==='visit'?'primary':''}">${label}</button>`).join('')}</div><p role="alert" id="straightInputStatus"></p>`;
+    straightDialog.querySelector('[data-straight-close]').onclick=()=>{if(!busy)closeStraight();};
+    for(const button of straightDialog.querySelectorAll('button[data-straight-number]'))button.onclick=()=>{
+      if(busy||!straightInput)return;
+      const n=Number(button.dataset.straightNumber);straightInput.remaining=n;
+      straightDialog.querySelector('strong[data-straight-number]').textContent=String(n);
+      straightDialog.querySelectorAll('button[data-straight-number]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.straightNumber)===n)));
+      if(n===0||n===1)void saveStraight('rack',true);
+    };
+    straightDialog.querySelectorAll('[data-straight-save]').forEach(b=>b.onclick=()=>saveStraight(b.dataset.straightSave,false));
+  }
+  async function saveStraight(action,keepOpen){
+    if(busy||!straightInput)return;
+    const {board,player,remaining}=straightInput,v=model.derive(board.state,board.assignment.rules);
+    const warned=action==='foul'&&remaining===v.straight.remaining&&v.straight.fouls[player]===2?confirm('Wurde vor diesem Stoß auf zwei Fouls hingewiesen? OK: −1 und zusätzlich −15 Punkte. Abbrechen: nur −1 Punkt, Foulstand bleibt 2.'):false;
+    straightDialog.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const ok=await send(board,action==='win'?{type:'frame',player,straightRemaining:remaining}:{type:'straight',player,action,remaining,warned,...(warned?{rebreak:true}:{})});
+    if(ok){
+      if(keepOpen){const next=latestStraight(board);if(next)renderStraightInput(next,player);else closeStraight();}
+      else closeStraight();
+    }else straightDialog.querySelectorAll('button').forEach(b=>b.disabled=false);
+  }
   function straightCard(board,v){
     const t=v.straight,disabled=!board.enabled||v.complete,selected=t.active??straightPlayers.get(board.assignment.id)??0;
-    return `<section class="straightBoard"><div class="straightPlayers">${board.assignment.names.map((name,p)=>`<section class="straightPlayer ${selected===p?'isSelected':''}"><button type="button" class="straightName" data-straight-player="${p}" data-slot="${board.slot}" ${disabled?'disabled':''} aria-pressed="${selected===p}">${escape(name)}</button><strong class="straightScore">${v.scores[p]}</strong>${t.fouls[p]===2?'<p role="alert" class="straightFoulWarning">⚠ Zwei Fouls</p>':''}</section>`).join('')}</div><label class="straightRemaining">Restkugeln<select data-straight-remaining ${disabled?'disabled':''}>${Array.from({length:16},(_,n)=>`<option value="${n}" ${n===t.remaining?'selected':''}>${n}</option>`).reverse().join('')}</select></label><div class="straightControls">${board.assignment.names.map((name,p)=>`<div class="straightPlayerActions">${[['visit','Aufnahme beenden'],['foul','Foul −1'],['breakFoul','Anstoßfoul −2'],['win','Frame-Sieger']].map(([action,label])=>`<button type="button" class="${action==='visit'?'primary':''}" data-straight-action="${action}" data-player="${p}" data-slot="${board.slot}" ${disabled?'disabled':''} aria-label="${escape(name)}: ${label}">${label}</button>`).join('')}</div>`).join('')}</div></section>`;
+    return `<section class="straightBoard"><div class="straightPlayers">${board.assignment.names.map((name,p)=>`<section class="straightPlayer ${selected===p?'isSelected':''}"><button type="button" class="straightName" data-straight-player="${p}" data-slot="${board.slot}" ${disabled?'disabled':''} aria-label="${escape(name)}: Eingabe öffnen">${escape(name)}</button><strong class="straightScore">${v.scores[p]}</strong>${t.rebreak===p?'<p class="straightFoulWarning">Neuer Anstoß</p>':''}${t.fouls[p]===2?'<p role="alert" class="straightFoulWarning">⚠ Zwei Fouls</p>':''}</section>`).join('')}</div><p class="straightRemaining">Restkugeln <strong>${t.remaining}</strong></p></section>`;
   }
   const localWarningStorageKey='snooker-table-local-warning-v1';
   let localWarningMute='';
@@ -176,28 +213,10 @@
   function bind(container,list){
     container.querySelectorAll('[data-straight-player]').forEach(button=>button.onclick=()=>{
       const board=list.find(x=>x.slot===Number(button.dataset.slot));if(!board)return;
-      const value=model.derive(board.state,board.assignment.rules),player=Number(button.dataset.straightPlayer);
-      if(value.straight.active!==null&&value.straight.active!==player){status('Bitte zuerst die laufende Aufnahme beenden.');return;}
-      straightPlayers.set(board.assignment.id,player);
-      container.querySelectorAll('[data-straight-player]').forEach(b=>{const on=Number(b.dataset.straightPlayer)===player;b.setAttribute('aria-pressed',String(on));b.closest('.straightPlayer').classList.toggle('isSelected',on);});
+      const v=model.derive(board.state,board.assignment.rules),player=Number(button.dataset.straightPlayer);
+      if(v.straight.active!==null&&v.straight.active!==player){status('Bitte zuerst die laufende Aufnahme beenden.');alert('Bitte zuerst die laufende Aufnahme von '+board.assignment.names[v.straight.active]+' beenden.');return;}
+      straightPlayers.set(board.assignment.id,player);renderStraightInput(board,player);if(!straightDialog.open)straightDialog.showModal();
     });
-    const remainingControl=container.querySelector('[data-straight-remaining]');
-    if(remainingControl)remainingControl.onchange=()=>{
-      if(Number(remainingControl.value)!==1)return;
-      const board=list.find(b=>b.assignment?.rules.sport==='pool'&&model.derive(b.state,b.assignment.rules).currentDiscipline.id==='14');if(!board)return;
-      const value=model.derive(board.state,board.assignment.rules),player=value.straight.active??straightPlayers.get(board.assignment.id)??0;
-      send(board,{type:'straight',player,action:'rack',remaining:1});
-    };
-
-    container.querySelectorAll('[data-straight-action]').forEach(button=>button.onclick=()=>{
-      const board=list.find(x=>x.slot===Number(button.dataset.slot));if(!board)return;
-      const player=Number(button.dataset.player),action=button.dataset.straightAction;
-      const remaining=Number(container.querySelector('[data-straight-remaining]').value);
-      const value=model.derive(board.state,board.assignment.rules);
-      const warned=action==='foul'&&remaining===value.straight.remaining&&value.straight.fouls[player]===2?confirm('Wurde dieser Spieler vor diesem Stoß auf seine zwei Fouls hingewiesen? OK: −1 und zusätzlich −15 Punkte, vollständiger Neuaufbau. Abbrechen: nur −1 Punkt, Foulstand bleibt 2.'):false;
-      send(board,action==='win'?{type:'frame',player,straightRemaining:remaining}:{type:'straight',player,action,remaining,warned});
-    });
-
     for(const [attribute,amount] of [['foul',1],['penalty',15]])container.querySelectorAll('[data-pool-'+attribute+']').forEach(b=>b.onclick=()=>{const board=list.find(x=>x.slot===Number(b.dataset.monitorSlot));if(board)send(board,{type:'foul',player:Number(b.dataset[attribute==='foul'?'poolFoul':'poolPenalty']),value:amount})});
     container.querySelectorAll('[data-monitor-warning-off]').forEach(b=>b.onclick=()=>{const board=list.find(x=>x.slot===Number(b.dataset.monitorWarningOff));if(board)muteWarning(board)});
     container.querySelectorAll('[data-monitor-player]').forEach(b=>b.onclick=()=>{const board=list.find(x=>x.slot===Number(b.dataset.monitorSlot));if(board)openPopup(board,Number(b.dataset.monitorPlayer))});
@@ -237,7 +256,7 @@
   }
   function poolOverviewRow(board,value,names){const d=value.currentDiscipline,points=d.id==='14',score=points?value.scores:value.disciplineFrames;return `<button type="button" class="monitorRow frameLimitTarget" data-monitor-detail="${board.slot}"><span class="monitorRowInfo"><span class="monitorRowTable">Tisch ${board.tableNumber}<span class="monitorRowPhase">${(board.assignment.poolRound?'R'+board.assignment.poolRound+' · ':'')+(value.complete?(board.assignment.disciplineId?escape(d.label)+' · beendet':'Beendet'):escape(d.label))}</span></span><span class="monitorRowNames">${names.join(' – ')}</span><span class="monitorRowMeta">${board.assignment.disciplineId?'Frames':'Gesamt'} <b>${value.frames.join(' : ')}</b>${points?'<span>HB '+value.breaks.map(highestBreak).join(' : ')+'</span>':''}</span>${clockMarkup(board,value)}${frameWarningMarkup(board)}</span><strong class="monitorRowScore">${score[0]}<span>:</span>${score[1]}</strong></button>`}
   const detail=document.createElement('dialog');detail.id='monitorDetailDialog';detail.className='tournamentDialog monitorDetailDialog';document.body.append(detail);
-  function closeDetail(){correction=null;detailSlot=null;closePopup();if(detail.open)detail.close()}
+  function closeDetail(){closeStraight();correction=null;detailSlot=null;closePopup();if(detail.open)detail.close()}
   async function prepareMatch(data,r,m){
     const service=window.snookerTableSync,match=data.rounds[r].matches[m];
     if(service?.role!=='owner'||!service.sync)return;
@@ -313,6 +332,7 @@
     renderTable();
   }
   function reconcile(){
+    if(straightInput&&!busy){const next=latestStraight(straightInput.board);if(!next)closeStraight();else if(next.state.revision!==straightInput.board.state.revision)renderStraightInput(next,straightInput.player);}
     if(tableSlot){renderTable();return}
     if(bridge.canApply)for(const board of boards){try{bridge.applyBoard(board)}catch(err){status(err.message)}}
     if(window.PoolSingle?.active)window.PoolSingle.renderBoard();
