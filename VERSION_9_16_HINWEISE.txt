@@ -1,0 +1,9 @@
+Version 9.16 – Kompakte Pool-14/1-Anzeige
+
+- Ein gemeinsames Restkugel-Feld, große Punktestände, markierter aktiver Spieler (Name antippen zum Auswählen).
+- Bei Auswahl Restzahl 1 werden die Kugeln dem markierten Spieler gutgeschrieben, Restzahl automatisch 15; Serie läuft weiter. Bei jeder erneuten Restzahl 1 wiederholt sich dies.
+- Aufnahme beenden bucht die Differenz und schließt die Serie ab. Danach wird der andere Spieler markiert.
+- Foul -1, Anstoßfoul -2 und Frame-Sieger bleiben je Spieler; Zwei-Foul-Warnung bleibt sichtbar.
+- Neuaufbau-Button und erklärende Texte entfernt. Nur Ziel und Gesamtergebnis oberhalb der Spieler.
+- Zurück/Vor bleibt erhalten. Bestehende Daten und Eingabelogik sind kompatibel.
+- Firebase-Regeln, audio und vendor unverändert. Alle Geräte auf 9.16 aktualisieren.

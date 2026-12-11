@@ -375,11 +375,13 @@ body.snookerFullscreenTournament .appInfoLink,body.snookerFullscreenScore .appIn
 .accountDialog .accountNoticeConfirm{display:flex;align-items:flex-start;gap:10px}.accountDialog .accountNoticeConfirm input{width:22px;min-width:22px;height:22px;margin-top:3px}.accountDialog #accountNotice{margin:12px 0;padding:12px;border:1px solid #a78b57;border-radius:10px}.accountDialog #accountNameLabel .small{display:block;font-weight:normal;margin-top:6px}
 
 .straightBoard select{width:100%;margin:6px 0 12px}.straightBoard .monitorActions{display:flex;flex-wrap:wrap;gap:8px}.straightBoard .monitorActions button{flex:1 1 130px}.straightBoard h3{overflow-wrap:anywhere}
+
+.straightSummary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:clamp(16px,2.4vw,24px);margin-bottom:20px}.straightPlayers,.straightControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.straightPlayer{min-width:0;text-align:center;padding:12px 8px;border:2px solid transparent;border-radius:16px}.straightPlayer.isSelected{border-color:var(--gold,#d8b860);background:rgba(222,190,103,.08)}.straightName{width:100%;margin:0;padding:8px 4px;background:transparent!important;color:inherit!important;border:0!important;font-size:clamp(19px,3vw,30px);font-weight:700;overflow-wrap:anywhere}.straightScore{display:block;font-size:clamp(64px,12vw,120px);line-height:1.15;font-variant-numeric:tabular-nums;margin:10px 0}.straightRemaining{display:flex!important;align-items:center;justify-content:center;gap:16px;margin:20px auto!important;max-width:320px;font-size:20px}.straightBoard .straightRemaining select{width:100px;margin:0;text-align:center;font-size:26px;font-weight:700}.straightPlayerActions{display:flex;flex-direction:column;gap:10px}.straightPlayerActions button{margin:0;min-height:48px;padding:12px 6px;font-size:clamp(14px,2vw,20px);border-radius:12px}.straightFoulWarning{color:#ffd966;font-weight:700;margin:4px 0}.straightUndo{display:flex;justify-content:center;gap:16px;margin-top:20px}.straightUndo button{flex:1;max-width:180px}.straightCard{padding:clamp(14px,3vw,24px)}
 </style>
-  <link rel="stylesheet" href="tournament.css?v=9.15">
-<script src="knockout.js?v=9.15"></script><script src="pool-planner.js?v=9.15"></script><script src="sports.js?v=9.15"></script><link rel="stylesheet" href="pool.css?v=9.15"></head>
+  <link rel="stylesheet" href="tournament.css?v=9.16">
+<script src="knockout.js?v=9.16"></script><script src="pool-planner.js?v=9.16"></script><script src="sports.js?v=9.16"></script><link rel="stylesheet" href="pool.css?v=9.16"></head>
 <body class="modeHome">
-<div id="appVersionTag" aria-label="App-Version 9.15">v9.15</div>
+<div id="appVersionTag" aria-label="App-Version 9.16">v9.16</div>
 <div class="app">
   <h1 class="clubBrand" aria-label="Flensburger Snooker Club – Snooker Money Match"><img src="flensburger-snooker-club.png" alt="Flensburger Snooker Club" width="430" height="125"><span class="visuallyHidden">Snooker Money Match</span></h1><div id="offlineStatus" class="hidden" aria-live="polite"></div>
 
@@ -531,10 +533,10 @@ body.snookerFullscreenTournament .appInfoLink,body.snookerFullscreenScore .appIn
 <button type="button" id="accountGuest">Ohne Anmeldung fortfahren</button>
 <button type="button" id="accountCancel">Abbrechen</button>
 </div></form></dialog>
-<script src="table-score.js?v=9.15"></script>
-<script src="table-access.js?v=9.15"></script>
-<script src="account-access.js?v=9.15"></script><script src="player-picker.js?v=9.15"></script><script src="kai-audio.js?v=9.15"></script><link rel="stylesheet" href="player-picker.css?v=9.15">
-<script src="access-ui.js?v=9.15"></script>
+<script src="table-score.js?v=9.16"></script>
+<script src="table-access.js?v=9.16"></script>
+<script src="account-access.js?v=9.16"></script><script src="player-picker.js?v=9.16"></script><script src="kai-audio.js?v=9.16"></script><link rel="stylesheet" href="player-picker.css?v=9.16">
+<script src="access-ui.js?v=9.16"></script>
 
 <script>
 const localStorage = window.snookerStorage;
@@ -1306,7 +1308,7 @@ if('serviceWorker' in navigator){
   });
 })();
 </script>
-<script type="module" src="firebase-sync.js?v=9.15" onerror="window.snookerAccount.connectionError('Firebase-Anmeldemodul konnte nicht geladen werden. Bitte Verbindung und Browser-Konsole prüfen.')"></script><script>
+<script type="module" src="firebase-sync.js?v=9.16" onerror="window.snookerAccount.connectionError('Firebase-Anmeldemodul konnte nicht geladen werden. Bitte Verbindung und Browser-Konsole prüfen.')"></script><script>
 // Geräteindividuelle Ansicht: nicht Teil des Matches und niemals Firebase-synchronisiert.
 (function(){
  const page=document.getElementById('scorerPage');
@@ -1324,11 +1326,11 @@ if('serviceWorker' in navigator){
  btn.addEventListener('click',()=>setDisplay(!page.classList.contains('displayOnly')));
 })();
 </script>
-<script src="pdf-export.js?v=9.15"></script>
-<script src="spectator-model.js?v=9.15"></script><script src="vendor/qrcode.js?v=9.15"></script><script src="spectator-share.js?v=9.15"></script><script src="partner-drag.js?v=9.15"></script><script src="tournament.js?v=9.15"></script>
-<script src="pool-single.js?v=9.15"></script>
-<script src="table-monitor.js?v=9.15"></script>
-<script src="app-navigation.js?v=9.15"></script>
-<script src="creator-return.js?v=9.15"></script><script src="vendor/jsQR.js?v=9.15"></script><script src="spectator-entry.js?v=9.15"></script>
+<script src="pdf-export.js?v=9.16"></script>
+<script src="spectator-model.js?v=9.16"></script><script src="vendor/qrcode.js?v=9.16"></script><script src="spectator-share.js?v=9.16"></script><script src="partner-drag.js?v=9.16"></script><script src="tournament.js?v=9.16"></script>
+<script src="pool-single.js?v=9.16"></script>
+<script src="table-monitor.js?v=9.16"></script>
+<script src="app-navigation.js?v=9.16"></script>
+<script src="creator-return.js?v=9.16"></script><script src="vendor/jsQR.js?v=9.16"></script><script src="spectator-entry.js?v=9.16"></script>
 </body>
 </html>

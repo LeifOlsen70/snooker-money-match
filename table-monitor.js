@@ -94,6 +94,7 @@
         if(!service?.role)throw Error('Tischverbindung wird noch vorbereitet.');
         await service.command(board.slot,board.assignment.id,board.state.revision,action);
       }
+      if(action.type==='straight'&&['visit','foul','breakFoul'].includes(action.action))straightPlayers.set(board.assignment.id,1-action.player);
       status('Eingabe gespeichert.');
       reconcile();closePopup();
     }catch(err){status(err.message);document.getElementById('tableInputStatus').textContent=err.message}
@@ -146,11 +147,14 @@
   }
   function poolCard(board,value){
     const d=value.currentDiscipline,points=d.id==='14',current=value.disciplineFrames;
+    if(points)return `<article class="monitorCard straightCard"><div class="straightSummary"><span>Gesamtergebnis <strong>${value.frames.join(' : ')}</strong></span><span>Ziel <strong>${d.targetPoints}</strong></span></div>${straightCard(board,value)}<div class="monitorActions straightUndo"><button type="button" data-monitor-undo="${board.slot}" ${board.state.cursor&&board.enabled?'':'disabled'}>↶ Zurück</button><button type="button" data-monitor-redo="${board.slot}" ${board.state.cursor<board.state.events.length&&board.enabled?'':'disabled'}>Vor ↷</button></div></article>`;
+
     return `<article class="monitorCard frameLimitTarget"><h3>Tisch ${board.tableNumber}${board.assignment.poolRound?' · Runde '+board.assignment.poolRound:''} · ${escape(d.label)} · ${value.complete?(board.assignment.disciplineId?'Disziplin beendet':'Partie beendet'):'Frame '+(current[0]+current[1]+1)}</h3><p>${board.assignment.disciplineId?'Disziplinergebnis':'Gesamtergebnis'} <strong>${value.frames.join(' : ')}</strong> · ${points?'Ziel '+d.targetPoints+' Punkte':(board.assignment.rules.bestOf?'BO '+(board.assignment.rules.rotation?board.assignment.rules.framesPerMatch:d.frames):d.frames+' Frames insgesamt')}</p>${value.targetReached?'<p role="status" class="poolTargetReached">Punkte erreicht – Sieger bestätigen</p>':''}${points?straightCard(board,value):`<div class="monitorPlayers">${board.assignment.names.map((name,i)=>`<div class="monitorPlayerColumn"><button type="button" class="monitorScoreButton" data-monitor-player="${i}" data-monitor-slot="${board.slot}" ${board.enabled&&!value.complete?'':'disabled'}><span class="monitorName">${escape(name)}</span><strong class="monitorPoints">${points?value.scores[i]:current[i]}</strong><span>${points?'Punkte':'Frames · '+escape(d.label)}</span>${points?`<span>HB ${highestBreak(value.breaks[i])}</span>`:''}</button>${points?`<button type="button" class="monitorFrameWinner" data-monitor-winner="${i}" data-monitor-slot="${board.slot}" ${board.enabled&&!value.complete?'':'disabled'}>Frame-Sieger: ${escape(name)}</button>`:''}${points&&!value.complete?`<button type="button" data-pool-foul="${i}" data-monitor-slot="${board.slot}" ${board.enabled?'':'disabled'}>Foul −1 Punkt</button><button type="button" data-pool-penalty="${i}" data-monitor-slot="${board.slot}" ${board.enabled?'':'disabled'}>Zusatzstrafe −15</button>`:''}</div>`).join('')}</div>`}${points?'':finishButtons(board,value)}<p class="small">${points?'Punkte werden aus den Restkugeln berechnet. Anstoßfouls zählen nicht zur Drei-Foul-Folge.':'Namen antippen, um einen Frame zu vergeben.'}</p><div>${frameWarningMarkup(board)}<button type="button" data-monitor-warning-off="${board.slot}" hidden>Warnung aus</button></div><div class="monitorActions"><button type="button" data-monitor-undo="${board.slot}" ${board.state.cursor&&board.enabled?'':'disabled'}>↶ Zurück</button><button type="button" data-monitor-redo="${board.slot}" ${board.state.cursor<board.state.events.length&&board.enabled?'':'disabled'}>Vor ↷</button></div>${window.ClubSport.history(value,board.assignment.names)}</article>`;
   }
+  const straightPlayers=new Map();
   function straightCard(board,v){
-    const t=v.straight,disabled=!board.enabled||v.complete;
-    return `<section class="straightBoard"><p><strong>Restkugeln auf dem Tisch: ${t.remaining}</strong> · Ohne die Weiße</p><p class="small">Restkugeln wählen und Aufnahme abschließen. Beim Neuaufbau läuft die Serie weiter. Bei Fouls erst die erforderlichen Kugeln wieder aufsetzen, dann die Restzahl angeben.</p><div class="monitorPlayers">${board.assignment.names.map((name,p)=>`<section class="monitorPlayerColumn"><h3>${escape(name)}</h3><strong class="monitorPoints">${v.scores[p]}</strong><p>Serie ${t.run[p]} · HB ${Math.max(t.run[p],...v.breaks[p],0)} · Fouls in Folge ${t.fouls[p]}</p>${t.fouls[p]===2?'<p role="alert" class="poolTargetReached">Achtung: zwei Fouls in Folge! Vor dem nächsten Stoß warnen.</p>':''}<label>Restkugeln<select data-straight-remaining="${p}" ${disabled?'disabled':''}>${Array.from({length:16},(_,n)=>`<option value="${n}" ${n===t.remaining?'selected':''}>${n}</option>`).reverse().join('')}</select></label><div class="monitorActions">${[['visit','Aufnahme beenden'],['setup','Restzahl korrigieren · ohne Punkte'],['rack','Neuaufbau · Serie fortsetzen'],['foul','Foul −1'],['breakFoul','Anstoßfoul −2']].map(([action,label])=>`<button type="button" data-straight-action="${action}" data-player="${p}" data-slot="${board.slot}" ${disabled?'disabled':''}>${label}</button>`).join('')}<button type="button" data-straight-action="win" data-player="${p}" data-slot="${board.slot}" ${disabled?'disabled':''}>Frame-Sieger: ${escape(name)}</button></div></section>`).join('')}</div></section>`;
+    const t=v.straight,disabled=!board.enabled||v.complete,selected=t.active??straightPlayers.get(board.assignment.id)??0;
+    return `<section class="straightBoard"><div class="straightPlayers">${board.assignment.names.map((name,p)=>`<section class="straightPlayer ${selected===p?'isSelected':''}"><button type="button" class="straightName" data-straight-player="${p}" data-slot="${board.slot}" ${disabled?'disabled':''} aria-pressed="${selected===p}">${escape(name)}</button><strong class="straightScore">${v.scores[p]}</strong>${t.fouls[p]===2?'<p role="alert" class="straightFoulWarning">⚠ Zwei Fouls</p>':''}</section>`).join('')}</div><label class="straightRemaining">Restkugeln<select data-straight-remaining ${disabled?'disabled':''}>${Array.from({length:16},(_,n)=>`<option value="${n}" ${n===t.remaining?'selected':''}>${n}</option>`).reverse().join('')}</select></label><div class="straightControls">${board.assignment.names.map((name,p)=>`<div class="straightPlayerActions">${[['visit','Aufnahme beenden'],['foul','Foul −1'],['breakFoul','Anstoßfoul −2'],['win','Frame-Sieger']].map(([action,label])=>`<button type="button" class="${action==='visit'?'primary':''}" data-straight-action="${action}" data-player="${p}" data-slot="${board.slot}" ${disabled?'disabled':''} aria-label="${escape(name)}: ${label}">${label}</button>`).join('')}</div>`).join('')}</div></section>`;
   }
   const localWarningStorageKey='snooker-table-local-warning-v1';
   let localWarningMute='';
@@ -170,10 +174,25 @@
     return send(board,{type:'warningOff'});
   }
   function bind(container,list){
+    container.querySelectorAll('[data-straight-player]').forEach(button=>button.onclick=()=>{
+      const board=list.find(x=>x.slot===Number(button.dataset.slot));if(!board)return;
+      const value=model.derive(board.state,board.assignment.rules),player=Number(button.dataset.straightPlayer);
+      if(value.straight.active!==null&&value.straight.active!==player){status('Bitte zuerst die laufende Aufnahme beenden.');return;}
+      straightPlayers.set(board.assignment.id,player);
+      container.querySelectorAll('[data-straight-player]').forEach(b=>{const on=Number(b.dataset.straightPlayer)===player;b.setAttribute('aria-pressed',String(on));b.closest('.straightPlayer').classList.toggle('isSelected',on);});
+    });
+    const remainingControl=container.querySelector('[data-straight-remaining]');
+    if(remainingControl)remainingControl.onchange=()=>{
+      if(Number(remainingControl.value)!==1)return;
+      const board=list.find(b=>b.assignment?.rules.sport==='pool'&&model.derive(b.state,b.assignment.rules).currentDiscipline.id==='14');if(!board)return;
+      const value=model.derive(board.state,board.assignment.rules),player=value.straight.active??straightPlayers.get(board.assignment.id)??0;
+      send(board,{type:'straight',player,action:'rack',remaining:1});
+    };
+
     container.querySelectorAll('[data-straight-action]').forEach(button=>button.onclick=()=>{
       const board=list.find(x=>x.slot===Number(button.dataset.slot));if(!board)return;
       const player=Number(button.dataset.player),action=button.dataset.straightAction;
-      const remaining=Number(container.querySelector('[data-straight-remaining="'+player+'"]').value);
+      const remaining=Number(container.querySelector('[data-straight-remaining]').value);
       const value=model.derive(board.state,board.assignment.rules);
       const warned=action==='foul'&&remaining===value.straight.remaining&&value.straight.fouls[player]===2?confirm('Wurde dieser Spieler vor diesem Stoß auf seine zwei Fouls hingewiesen? OK: −1 und zusätzlich −15 Punkte, vollständiger Neuaufbau. Abbrechen: nur −1 Punkt, Foulstand bleibt 2.'):false;
       send(board,action==='win'?{type:'frame',player,straightRemaining:remaining}:{type:'straight',player,action,remaining,warned});

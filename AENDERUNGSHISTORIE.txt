@@ -545,3 +545,23 @@ Version 9.14
 - WICHTIG: Vor Nutzung der neuen Registrierung die vollständigen Firebase-Regeln aus FIREBASE_REGELN_9_14.txt veröffentlichen.
 - Alle bisherigen Funktionen von 9.13 enthalten. audio und vendor unverändert.
 - Der kurze Kontohinweis ist keine vollständige Datenschutzerklärung. Für diese sind unter anderem Verantwortlicher, Kontakt, Rechtsgrundlage, Speicherfristen und Angaben zum Firebase-Einsatz zu ergänzen.
+
+
+=== VERSION_9_15_HINWEISE.txt ===
+Version 9.15 – Pool 14/1
+
+Bestehendes Layout und Farben beibehalten.
+
+BEDIENUNG
+- Restkugeln OHNE Weiße wählen, dann Aufnahme beenden. Punkte = bisherige Restzahl minus neue Restzahl.
+- Neuaufbau bei 0 oder 1 Restkugel: Punkte buchen, 15 Kugeln auf dem Tisch, Serie läuft weiter. Bei Sonderaufbauten tatsächliche Restzahl über Restzahl korrigieren setzen.
+- Restzahl korrigieren ändert nur den Kugelbestand, keine Punkte. Damit können laufende alte Spiele auf ihren tatsächlichen Bestand eingestellt werden.
+- Foul: erst Kugeln nach Regel aufsetzen und Restzahl wählen; legal erzielte Punkte vor dem Foul werden gebucht, danach -1. Anstoßfoul -2 zählt nicht zur Drei-Foul-Folge.
+- Bei zwei Fouls sichtbare Warnung. Vor Abzug beim dritten Foul fragt die App nach erfolgter Warnung: mit Warnung -1 und zusätzlich -15, Zähler auf 0, vollständiger Aufbau; ohne Warnung nur -1 und Zähler bleibt 2.
+- Legaler Stoß, auch Safety mit gleicher Restzahl, setzt den Foulzähler zurück.
+- Frame-Sieger übernimmt noch offene Restkugel-Punkte und schließt den Frame ab.
+- Zurück/Vor korrigiert auch Restzahl, Fouls, Serien und Neuaufbau.
+
+Enthalten für Pool-Einzel und Turniere inklusive Tischgeräte und Live-Ansichten. Bestehende Sicherungen und alte Punkte-Ereignisse bleiben lesbar.
+Alle beteiligten Geräte auf 9.15 aktualisieren, bevor die neuen Eingaben genutzt werden. Alte Clients verstehen die neuen Ereignisse nicht.
+Firebase-Regeln, audio und vendor unverändert. Kein erneutes Veröffentlichen von Regeln nötig, wenn 9.14 eingerichtet ist.
